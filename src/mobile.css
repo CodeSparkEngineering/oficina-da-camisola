@@ -1,0 +1,315 @@
+/* ============================================================
+   MOBILE V3 — hamburger menu, collapsible filters, touch targets
+   ============================================================ */
+
+/* desktop / mobile only helpers */
+.desktop-only { display: inline-grid; }
+.mobile-only { display: none; }
+
+/* mobile filter toolbar button — escondido por defeito */
+.mob-filter-btn {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: rgba(13, 13, 13, 0.6);
+  color: var(--ink);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  position: relative;
+}
+.mob-filter-btn:hover { border-color: var(--accent); }
+.mob-filter-badge {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 10px;
+  font-weight: 800;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0 5px;
+}
+
+/* mobile menu drawer (left side) */
+.mob-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+  z-index: 90;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+.mob-overlay.open { opacity: 1; pointer-events: auto; }
+
+.mob-drawer {
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  width: 320px;
+  max-width: 88vw;
+  background: var(--bg);
+  border-right: 1px solid var(--line);
+  z-index: 95;
+  transform: translateX(-100%);
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  display: flex;
+  flex-direction: column;
+  background-image:
+    radial-gradient(ellipse at 0% 0%, rgba(245, 185, 28, 0.08), transparent 50%),
+    radial-gradient(ellipse at 100% 100%, rgba(139, 92, 246, 0.05), transparent 50%);
+}
+.mob-drawer.open { transform: translateX(0); }
+
+.mob-head {
+  padding: 20px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.mob-head .brand-text .a { font-size: 16px; }
+.mob-head .brand-text .b { font-size: 9px; }
+.mob-head .brand-mark { width: 36px; height: 36px; }
+
+.mob-nav {
+  padding: 16px 0;
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid var(--line);
+}
+.mob-nav button {
+  padding: 16px 20px;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 24px;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-left: 2px solid transparent;
+  transition: all 0.15s;
+}
+.mob-nav button:hover {
+  background: var(--bg-2);
+  border-left-color: var(--accent);
+  padding-left: 24px;
+}
+.mob-nav button:hover svg { transform: translateX(4px); }
+.mob-nav button svg { color: var(--ink-3); transition: transform 0.15s; }
+.mob-nav button.active {
+  color: var(--accent);
+  border-left-color: var(--accent);
+}
+.mob-nav button.active svg { color: var(--accent); }
+
+.mob-extras {
+  padding: 16px 0;
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid var(--line);
+}
+.mob-extras button {
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 500;
+  transition: color 0.15s;
+}
+.mob-extras button:hover { color: var(--ink); }
+.mob-extras button svg { color: var(--accent); }
+
+.mob-foot {
+  margin-top: auto;
+  padding: 24px 20px 32px;
+  border-top: 1px solid var(--line);
+}
+.mob-foot-tag {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  line-height: 1.15;
+  margin-bottom: 12px;
+}
+.mob-foot-tag em { color: var(--accent); font-style: normal; }
+.mob-foot-meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  color: var(--ink-3);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ============================================================
+   APLICAR responsiveness em tablet / mobile
+   ============================================================ */
+
+@media (max-width: 1024px) {
+  .desktop-only { display: none !important; }
+  .mobile-only { display: inline-grid !important; }
+
+  /* filtros colapsáveis em mobile */
+  .filters-wrap {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease, padding 0.3s ease;
+    padding: 0 !important;
+  }
+  .filters-wrap.open {
+    max-height: 1200px;
+    padding: 0 0 24px !important;
+  }
+  .filters {
+    padding: 24px 16px;
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    margin: 0 16px;
+    width: auto;
+  }
+
+  /* toolbar reorganizada com filter btn em destaque */
+  .catalog-toolbar {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px 16px;
+  }
+  .mob-filter-btn { display: inline-flex; }
+  .results-count { font-size: 11px; }
+  .sort-select .sort-lbl { display: none; }
+}
+
+@media (max-width: 768px) {
+  /* touch targets ≥ 44px */
+  .icon-btn { width: 44px; height: 44px; }
+  .btn-primary, .btn-ghost, .add-to-cart, .cart-checkout { min-height: 48px; }
+  nav.primary button { min-height: 44px; }
+
+  .header-actions {
+    gap: 4px;
+  }
+
+  /* hero — jersey maior e mais respirado */
+  .hero-right { min-height: 460px; }
+  .hero-jersey { width: min(320px, 80%) !important; }
+  .hero-corner {
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(8px);
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+  }
+
+  /* league tabs com scroll horizontal estilizado */
+  .league-tabs {
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x mandatory;
+    border-radius: 8px;
+  }
+  .league-tab { scroll-snap-align: start; padding: 14px 18px; }
+
+  /* products — espaçar mais */
+  .product-grid { gap: 0; }
+  .product { padding: 0; }
+
+  /* sticky CTA bar fixa no fundo (carrinho rápido) */
+  .mob-sticky-cta {
+    display: none;
+  }
+
+  /* modal — bottom-sheet feel em mobile */
+  .modal {
+    border-radius: 16px 16px 0 0 !important;
+    align-self: flex-end;
+    max-height: 92vh;
+  }
+  .modal-overlay { align-items: flex-end; }
+  .modal-left { padding: 32px 24px !important; }
+  .modal-right h2 { font-size: 36px; }
+
+  /* opt-versions e opt-sizes mais "tappable" */
+  .ver-card { padding: 16px 8px; min-height: 64px; }
+  .opt-size { padding: 14px 0; min-height: 44px; font-size: 14px; }
+
+  /* perso-fields — input maior */
+  .perso-fields input { padding: 16px 14px; font-size: 20px; }
+
+  /* qty bigger */
+  .qty button { width: 48px; height: 56px; }
+  .add-to-cart { height: 56px; padding: 0 20px; font-size: 13px; }
+  .add-to-cart .total { font-size: 20px; }
+
+  /* cart drawer head taller */
+  .cart-head { padding: 20px; }
+  .cart-item { padding: 16px 20px; }
+
+  /* topbar — mais compacto */
+  .topbar .ticker { padding: 6px 0; gap: 28px; }
+
+  /* hero-stats — só 2 colunas em telemóvel */
+  .hero-stats {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 24px;
+  }
+  .hero-stat { padding-right: 0; }
+
+  /* h1 menor mas legível */
+  .hero h1 { font-size: clamp(44px, 11vw, 64px) !important; }
+
+  /* modal-thumbs maiores para tocar */
+  .modal-thumb { width: 56px !important; height: 56px !important; }
+}
+
+@media (max-width: 480px) {
+  .container { padding: 0 14px; }
+  .product-grid { grid-template-columns: 1fr; }
+  .product { border-right: none !important; }
+  .product-image { aspect-ratio: 1 / 0.95; }
+
+  .hero-stat:last-child { display: block; }
+  .hero-stats { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .hero-stat .num { font-size: 26px; }
+  .hero-stat .lbl { font-size: 8px; }
+
+  .hero-right { min-height: 380px; }
+  .hero-jersey { width: min(260px, 75%) !important; }
+  .hero-watermark { font-size: 180px !important; opacity: 0.5; }
+
+  .section-head h2 { font-size: 32px; }
+
+  .banner h3 { font-size: 26px; }
+  .banner .badge { width: 88px; height: 88px; }
+  .banner .badge .big { font-size: 24px; }
+  .banner .badge .sm { font-size: 9px; }
+
+  /* league-tabs: gradient fade nas pontas */
+  .league-tabs {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  }
+}
+
+/* ============================================================
+   LIMPAR algumas regras antigas que ficavam mal em mobile
+   ============================================================ */
+@media (max-width: 768px) {
+  /* override regras de modern.css que escondiam icon-btn por nth-child */
+  .header-actions .icon-btn:nth-child(1),
+  .header-actions .icon-btn:nth-child(2),
+  .header-actions .icon-btn:nth-child(3) {
+    display: inline-grid;
+  }
+  /* mas só os que NÃO têm desktop-only */
+  .header-actions .icon-btn.desktop-only { display: none !important; }
+}

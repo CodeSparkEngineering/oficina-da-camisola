@@ -15,6 +15,8 @@ const Icon = ({ name, size = 18 }) => {
     truck: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M14 18V6H1v12h2"/><path d="M14 8h4l3 3v7h-2"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>,
     shield: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5l-8-3z"/></svg>,
     star: <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>,
+    menu: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>,
+    filter: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18M6 12h12M10 18h4"/></svg>,
   };
   return icons[name] || null;
 };
@@ -29,7 +31,7 @@ const useToast = () => {
   return { show, Toast };
 };
 
-const Header = ({ cartCount, onCartClick }) => (
+const Header = ({ cartCount, onCartClick, onMenuClick }) => (
   <header className="site">
     <div className="container">
       <div className="header-row">
@@ -49,18 +51,64 @@ const Header = ({ cartCount, onCartClick }) => (
           <button>Contacto</button>
         </nav>
         <div className="header-actions">
-          <button className="icon-btn" title="Pesquisar"><Icon name="search" /></button>
-          <button className="icon-btn" title="Conta"><Icon name="user" /></button>
-          <button className="icon-btn" title="Favoritos"><Icon name="heart" /></button>
+          <button className="icon-btn desktop-only" title="Pesquisar"><Icon name="search" /></button>
+          <button className="icon-btn desktop-only" title="Conta"><Icon name="user" /></button>
+          <button className="icon-btn desktop-only" title="Favoritos"><Icon name="heart" /></button>
           <button className="icon-btn" title="Carrinho" onClick={onCartClick}>
             <Icon name="cart" />
             {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
+          </button>
+          <button className="icon-btn mobile-only" title="Menu" onClick={onMenuClick}>
+            <Icon name="menu" />
           </button>
         </div>
       </div>
     </div>
   </header>
 );
+
+const MobileMenu = ({ open, onClose }) => {
+  useEffect(() => {
+    document.body.style.overflow = open ? 'hidden' : '';
+    return () => { document.body.style.overflow = ''; };
+  }, [open]);
+
+  const links = ['Loja', 'Personalizar', 'Retro', 'Seleções', 'Sobre', 'Contacto'];
+  return (
+    <>
+      <div className={`mob-overlay ${open ? 'open' : ''}`} onClick={onClose}></div>
+      <aside className={`mob-drawer ${open ? 'open' : ''}`}>
+        <div className="mob-head">
+          <div className="brand">
+            <div className="brand-mark"></div>
+            <div className="brand-text">
+              <div className="a">OFICINA <em>DA</em> CAMISOLA</div>
+              <div className="b">EST. 2024</div>
+            </div>
+          </div>
+          <button className="icon-btn" onClick={onClose}><Icon name="close" size={16} /></button>
+        </div>
+        <nav className="mob-nav">
+          {links.map((l, i) => (
+            <button key={l} className={i === 0 ? 'active' : ''} onClick={onClose}>
+              {l}
+              <Icon name="arrow" size={16} />
+            </button>
+          ))}
+        </nav>
+        <div className="mob-extras">
+          <button><Icon name="search" size={16} /> Pesquisar</button>
+          <button><Icon name="user" size={16} /> A minha conta</button>
+          <button><Icon name="heart" size={16} /> Favoritos</button>
+        </div>
+        <div className="mob-foot">
+          <div className="mob-foot-tag">A TUA <em>CAMISOLA,</em> A TUA HISTÓRIA.</div>
+          <div className="mob-foot-meta">FEITO EM PORTUGAL · COM AMOR PELO FUTEBOL</div>
+        </div>
+      </aside>
+    </>
+  );
+};
 
 const Topbar = () => {
   const items = [
@@ -316,6 +364,7 @@ const ProductCard = ({ product, onOpen }) => {
 };
 
 const Catalog = ({ activeLeague, filters, onFilters, onOpen }) => {
+  const [filtersOpenMobile, setFiltersOpenMobile] = useState(false);
   const filtered = useMemo(() => {
     return PRODUCTS.filter(p => {
       if (activeLeague !== 'all' && p.league !== activeLeague) return false;
@@ -324,16 +373,23 @@ const Catalog = ({ activeLeague, filters, onFilters, onOpen }) => {
     });
   }, [activeLeague, filters]);
 
+  const activeFilterCount = filters.sizes.length + filters.seasons.length + filters.versions.length + (filters.priceMax < 60 ? 1 : 0);
+
   return (
     <section className="catalog container" style={{ paddingLeft: 0, paddingRight: 0 }}>
-      <div style={{ paddingLeft: 32 }}>
+      <div style={{ paddingLeft: 32 }} className={`filters-wrap ${filtersOpenMobile ? 'open' : ''}`}>
         <Filters filters={filters} onChange={onFilters} />
       </div>
       <div className="products" style={{ paddingRight: 32 }}>
         <div className="catalog-toolbar">
+          <button className="mob-filter-btn" onClick={() => setFiltersOpenMobile(!filtersOpenMobile)}>
+            <Icon name="filter" size={14} />
+            Filtros
+            {activeFilterCount > 0 && <span className="mob-filter-badge">{activeFilterCount}</span>}
+          </button>
           <div className="results-count"><b>{filtered.length}</b> camisolas encontradas</div>
           <div className="sort-select">
-            Ordenar por
+            <span className="sort-lbl">Ordenar por</span>
             <select>
               <option>Mais recentes</option>
               <option>Mais vendidas</option>
@@ -637,6 +693,7 @@ export default function App() {
   const [filters, setFilters] = useState({ priceMax: 60, sizes: [], seasons: [], versions: [] });
   const [openProduct, setOpenProduct] = useState(null);
   const [cartOpen, setCartOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [cart, setCart] = useState(() => {
     try { return JSON.parse(localStorage.getItem(CART_KEY) || '[]'); } catch { return []; }
   });
@@ -665,7 +722,8 @@ export default function App() {
   return (
     <>
       <Topbar />
-      <Header cartCount={cart.length} onCartClick={() => setCartOpen(true)} />
+      <Header cartCount={cart.length} onCartClick={() => setCartOpen(true)} onMenuClick={() => setMenuOpen(true)} />
+      <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
       <Hero onShopClick={scrollToCatalog} />
 
       <div ref={catalogRef}>
