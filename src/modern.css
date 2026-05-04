@@ -49,12 +49,19 @@ body::after{
   background-image: url("data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22200%22><filter id=%22n%22><feTurbulence type=%22fractalNoise%22 baseFrequency=%220.9%22 numOctaves=%222%22 stitchTiles=%22stitch%22/></filter><rect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23n)%22/></svg>");
 }
 
-/* conteúdo acima das camadas ambiente */
+/* conteúdo acima das camadas ambiente — só elementos in-flow */
 header.site, .topbar, .hero, .section-head, .league-tabs, .catalog,
-.banner, footer.site, .modal-overlay, .cart-overlay, .cart-drawer, .toast{
+.banner, footer.site{
   position: relative;
   z-index: 2;
 }
+/* drawers/overlays/toasts mantêm-se fixed (não tocar em position) */
+.modal-overlay, .cart-overlay, .cart-drawer, .toast,
+.mob-overlay, .mob-drawer{
+  z-index: 90;
+}
+.modal-overlay { z-index: 100; }
+.toast { z-index: 200; }
 
 /* gradient nas palavras douradas do h1 */
 .hero h1 em{
